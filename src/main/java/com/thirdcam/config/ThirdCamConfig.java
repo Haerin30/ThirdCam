@@ -79,7 +79,7 @@ public final class ThirdCamConfig {
     public static final ModConfigSpec.DoubleValue TRANSITION_SMOOTHING;
     public static final ModConfigSpec.DoubleValue STRAFE_ROLL_AMOUNT;
 
-    // --- Dynamic Context (Aim / Sprint / Vehicles / GUI) ---
+    // --- Dynamic Context (Aim / Sprint / Vehicles) ---
     public static final ModConfigSpec.BooleanValue AIM_ZOOM_ENABLED;
     public static final ModConfigSpec.DoubleValue AIM_DISTANCE;
     public static final ModConfigSpec.DoubleValue AIM_SHOULDER_OFFSET;
@@ -88,9 +88,6 @@ public final class ThirdCamConfig {
     public static final ModConfigSpec.DoubleValue VEHICLE_EXTRA_DISTANCE;
     public static final ModConfigSpec.DoubleValue VEHICLE_EXTRA_HEIGHT;
     public static final ModConfigSpec.BooleanValue CENTER_CAMERA_IN_VEHICLES;
-    public static final ModConfigSpec.BooleanValue GUI_ZOOM_ENABLED;
-    public static final ModConfigSpec.DoubleValue GUI_ZOOM_FORWARD;
-    public static final ModConfigSpec.DoubleValue GUI_ZOOM_FOV_MULTIPLIER;
 
     // --- Targeting & Visibility ---
     public static final ModConfigSpec.EnumValue<TargetingMode> TARGETING_MODE;
@@ -187,15 +184,6 @@ public final class ThirdCamConfig {
         CENTER_CAMERA_IN_VEHICLES = BUILDER
                 .comment("Gradually center the horizontal shoulder offset while riding vehicles/mounts or Elytra flying.")
                 .define("centerCameraInVehicles", true);
-        GUI_ZOOM_ENABLED = BUILDER
-                .comment("Smoothly move the camera closer when opening inventory/container screens (makes 3D Spatial GUI panels larger and easier to read).")
-                .define("guiZoomEnabled", true);
-        GUI_ZOOM_FORWARD = BUILDER
-                .comment("How many blocks closer to move the camera toward open GUI screens (e.g. Spatial GUI).")
-                .defineInRange("guiZoomForward", 1.2, 0.0, 3.0);
-        GUI_ZOOM_FOV_MULTIPLIER = BUILDER
-                .comment("FOV multiplier while an inventory/container GUI is open (lower = closer zoom).")
-                .defineInRange("guiZoomFovMultiplier", 0.88, 0.55, 1.0);
         BUILDER.pop();
 
         BUILDER.push("targeting");
