@@ -1,0 +1,49 @@
+# ThirdCam
+
+A client-side **Minecraft 1.21.1 NeoForge** mod that transforms third-person view into a smooth **GTA V / IV style over-the-shoulder camera** while preserving standard Minecraft mining, building, and combat controls.
+
+## Features
+
+- **Over-the-Shoulder Framing**: Clean right/left shoulder offset with subtle vertical lift so your character sits in the lower corner without blocking the center crosshair.
+- **Smooth Trailing Physics**: Framerate-independent exponential spring damping on horizontal and vertical movement with a configurable lag clamp.
+- **3 Camera Distance Presets**: Cycle smoothly between **Close**, **Medium**, and **Far** distances (just like pressing `V` in GTA V).
+- **Dynamic Context Framing**:
+  - **Aim Zoom**: Tightens smoothly over the shoulder with subtle FOV zoom when aiming bows, crossbows (charging or loaded), tridents, shields, or holding the Aim key.
+  - **Sprint Pullback**: Smoothly eases the camera back while sprinting.
+  - **Vehicle & Elytra Chase Cam**: Pulls back, elevates slightly, and centers framing when riding mounts, boats, minecarts, or gliding with an Elytra.
+  - **Subtle Strafe Banking**: Optional cinematic roll when strafing or cornering.
+- **Two-Stage Anti-Clipping Collision**: Raycasts both eye-to-shoulder and shoulder-to-camera frustum corners to eliminate wall clipping, snapping inward on impact and easing smoothly back out when clear. Hides your local player model if jammed tightly against a wall.
+- **Crosshair-Aligned Targeting**: Traces blocks and entities directly from the center crosshair while validating player interaction reach and eye line-of-sight (multiplayer-safe).
+- **In-Game Config Screen**: Tune every offset, distance, smoothing speed, and toggle live from **Mods → ThirdCam → Config**.
+
+## Default Controls
+
+| Key | Action |
+| --- | --- |
+| `F5` | Switch to Third-Person Back (activates ThirdCam automatically) |
+| `G` | Toggle ThirdCam On / Off (jumps straight into ThirdCam if in First Person) |
+| `V` | Cycle Camera Distance (`Close` → `Medium` → `Far`) |
+| `X` | Swap Shoulder (`Right` ↔ `Left`) |
+| `Left Alt` (hold) | Manual Over-the-Shoulder Aim Zoom |
+
+## Installation
+
+1. Install **Minecraft 1.21.1** with **NeoForge 21.1.x**.
+2. Drop `thirdcam-1.0.0.jar` into your `.minecraft/mods` folder.
+3. Launch the game and press `F5` (or `G`).
+
+## Building from Source
+
+Requires **Java 21**.
+
+```powershell
+# Build the mod JAR -> build/libs/thirdcam-1.0.0.jar
+.\gradlew.bat build
+
+# Launch Minecraft 1.21.1 NeoForge client for testing
+.\gradlew.bat runClient
+```
+
+## License
+
+MIT

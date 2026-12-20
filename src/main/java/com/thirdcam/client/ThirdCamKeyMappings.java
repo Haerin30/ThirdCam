@@ -1,0 +1,46 @@
+package com.thirdcam.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.KeyMapping;
+import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import org.lwjgl.glfw.GLFW;
+
+public final class ThirdCamKeyMappings {
+
+    public static final String CATEGORY = "key.categories.thirdcam";
+
+    public static final KeyMapping TOGGLE_CAMERA = new KeyMapping(
+            "key.thirdcam.toggle",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G,
+            CATEGORY
+    );
+
+    public static final KeyMapping CYCLE_PRESET = new KeyMapping(
+            "key.thirdcam.cycle_preset",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_V,
+            CATEGORY
+    );
+
+    public static final KeyMapping SWAP_SHOULDER = new KeyMapping(
+            "key.thirdcam.swap_shoulder",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_X,
+            CATEGORY
+    );
+
+    public static final KeyMapping AIM_ZOOM = new KeyMapping(
+            "key.thirdcam.aim_zoom",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_LEFT_ALT,
+            CATEGORY
+    );
+
+    private ThirdCamKeyMappings() {
+    }
+}
