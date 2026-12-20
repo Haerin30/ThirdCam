@@ -22,23 +22,23 @@ A client-side **Minecraft 1.21.1 NeoForge** mod that transforms third-person vie
 | Key | Action |
 | --- | --- |
 | `F5` | Switch to Third-Person Back (activates ThirdCam automatically) |
-| `G` | Toggle ThirdCam On / Off (jumps straight into ThirdCam if in First Person) |
-| `V` | Cycle Camera Distance (`Close` → `Medium` → `Far`) |
-| `X` | Swap Shoulder (`Right` ↔ `Left`) |
-| `Left Alt` (hold) | Manual Over-the-Shoulder Aim Zoom |
+| `F6` | Toggle ThirdCam On / Off (jumps straight into ThirdCam if in First Person) |
+| `F8` | Cycle Camera Distance (`Close` → `Medium` → `Far`) |
+| `J` | Swap Shoulder (`Right` ↔ `Left`) |
+| `Right Alt` (hold) | Manual Over-the-Shoulder Aim Zoom |
 
 ## Installation
 
 1. Install **Minecraft 1.21.1** with **NeoForge 21.1.x**.
-2. Drop `thirdcam-1.1.0.jar` into your `.minecraft/mods` folder.
-3. Launch the game and press `F5` (or `G`).
+2. Drop `thirdcam-1.1.1.jar` into your `.minecraft/mods` folder.
+3. Launch the game and press `F5` (or `F6`).
 
 ## Building from Source
 
 Requires **Java 21**.
 
 ```powershell
-# Build the mod JAR -> build/libs/thirdcam-1.1.0.jar
+# Build the mod JAR -> build/libs/thirdcam-1.1.1.jar
 .\gradlew.bat build
 
 # Launch Minecraft 1.21.1 NeoForge client for testing

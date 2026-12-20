@@ -1,5 +1,6 @@
 package com.thirdcam;
 
+import com.mojang.logging.LogUtils;
 import com.thirdcam.client.ThirdCamController;
 import com.thirdcam.client.ThirdCamCursorOverlay;
 import com.thirdcam.client.ThirdCamKeyMappings;
@@ -22,13 +23,16 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
 
 @Mod(value = ThirdCamMod.MOD_ID, dist = Dist.CLIENT)
 public class ThirdCamMod {
 
     public static final String MOD_ID = "thirdcam";
+    public static final Logger LOGGER = LogUtils.getLogger();
 
     public ThirdCamMod(IEventBus modEventBus, ModContainer modContainer) {
+        LOGGER.info("Initializing ThirdCam client mod");
         modContainer.registerConfig(ModConfig.Type.CLIENT, ThirdCamConfig.SPEC);
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
@@ -59,11 +63,16 @@ public class ThirdCamMod {
                 ResourceLocation.fromNamespaceAndPath(MOD_ID, "cursor"),
                 ThirdCamCursorOverlay::render
         );
+        LOGGER.info("Registered ThirdCam cursor HUD layer");
     }
 
     private void onConfigLoad(ModConfigEvent.Loading event) {
         if (event.getConfig().getSpec() == ThirdCamConfig.SPEC) {
             ThirdCamController.syncFromConfig();
+            LOGGER.info("Loaded ThirdCam client config (enabled={}, cursorEnabled={}, style={})",
+                    ThirdCamConfig.ENABLED.get(),
+                    ThirdCamConfig.CURSOR_ENABLED.get(),
+                    ThirdCamConfig.CURSOR_STYLE.get());
         }
     }
 

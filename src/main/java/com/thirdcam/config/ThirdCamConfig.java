@@ -109,10 +109,10 @@ public final class ThirdCamConfig {
                 .comment("Enable ThirdCam's GTA over-the-shoulder camera when in Third-Person Back view.")
                 .define("enabled", true);
         DEFAULT_PRESET = BUILDER
-                .comment("Default ThirdCam distance preset (cycle in-game with V).")
+                .comment("Default ThirdCam distance preset (cycle in-game with F8).")
                 .defineEnum("defaultPreset", CameraPreset.MEDIUM);
         DEFAULT_SHOULDER = BUILDER
-                .comment("Default shoulder side for the over-the-shoulder offset (swap in-game with X).")
+                .comment("Default shoulder side for the over-the-shoulder offset (swap in-game with J).")
                 .defineEnum("defaultShoulder", ShoulderSide.RIGHT);
         SHOW_ACTION_BAR_HINTS = BUILDER
                 .comment("Show a brief action bar message when toggling ThirdCam, distance preset, or shoulder side.")

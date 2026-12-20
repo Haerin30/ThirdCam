@@ -70,6 +70,13 @@ public final class ThirdCamRaycaster {
                 cameraEntity
         ));
 
+        // If traceStart started inside a solid block next to the player's shoulder,
+        // keep Minecraft's vanilla eye-ray target instead of wiping it to a miss.
+        if (blockHit.getType() == HitResult.Type.BLOCK
+                && blockHit.getLocation().distanceToSqr(traceStart) < 0.0025) {
+            return;
+        }
+
         boolean blockValid = false;
         Vec3 entityTraceEnd = traceEnd;
 
