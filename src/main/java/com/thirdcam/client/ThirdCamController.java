@@ -1,11 +1,16 @@
 package com.thirdcam.client;
 
+import com.thirdcam.client.gui.ThirdCamSettingsScreen;
 import com.thirdcam.config.ThirdCamConfig;
 import com.thirdcam.config.ThirdCamConfig.CameraPreset;
 import com.thirdcam.config.ThirdCamConfig.ShoulderSide;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -73,6 +78,11 @@ public final class ThirdCamController {
     private static float lastAppliedAimYaw = Float.NaN;
     private static float lastAppliedAimPitch = Float.NaN;
 
+    // Smooth GUI / Spatial GUI close-up zoom state
+    private static double currentGuiZoomForward = 0.0;
+    private static double currentGuiFovMultiplier = 1.0;
+    private static long lastGuiZoomNanos = -1L;
+
     private ThirdCamController() {
     }
 
@@ -98,6 +108,9 @@ public final class ThirdCamController {
         cameraAnglesInitialized = false;
         lastAppliedAimYaw = Float.NaN;
         lastAppliedAimPitch = Float.NaN;
+        currentGuiZoomForward = 0.0;
+        currentGuiFovMultiplier = 1.0;
+        lastGuiZoomNanos = -1L;
     }
 
     public static boolean isRuntimeEnabled() {
@@ -132,7 +145,7 @@ public final class ThirdCamController {
     }
 
     public static double getCurrentFovMultiplier() {
-        return currentFovMultiplier;
+        return currentFovMultiplier * currentGuiFovMultiplier;
     }
 
     public static boolean isCurrentlyAiming() {
@@ -142,9 +155,78 @@ public final class ThirdCamController {
     public static boolean isAimConvergenceActive(Minecraft mc) {
         return isThirdCamActive(mc)
                 && ThirdCamConfig.AIM_CONVERGENCE.get()
+                && mc.screen == null
                 && mc.getCameraEntity() == mc.player
                 && mc.player != null
                 && !mc.player.isSleeping();
+    }
+
+    /**
+     * Smoothly moves the camera closer along its look vector while an inventory/container
+     * screen (such as Spatial GUI) is open, returning null when no offset is needed.
+     */
+    public static Vec3 computeGuiZoomPosition(Camera camera, BlockGetter level, Entity entity, Minecraft mc) {
+        if (!ThirdCamConfig.SPEC.isLoaded()) {
+            return null;
+        }
+
+        double dt = consumeGuiZoomDeltaSeconds();
+        boolean shouldZoom = ThirdCamConfig.GUI_ZOOM_ENABLED.get() && isGuiZoomScreen(mc.screen);
+        double targetForward = shouldZoom ? ThirdCamConfig.GUI_ZOOM_FORWARD.get() : 0.0;
+        double targetFov = shouldZoom ? ThirdCamConfig.GUI_ZOOM_FOV_MULTIPLIER.get() : 1.0;
+
+        double alpha = expAlpha(Math.max(8.0, ThirdCamConfig.TRANSITION_SMOOTHING.get()), dt);
+        currentGuiZoomForward = Mth.lerp(alpha, currentGuiZoomForward, targetForward);
+        currentGuiFovMultiplier = Mth.lerp(alpha, currentGuiFovMultiplier, targetFov);
+
+        if (currentGuiZoomForward <= 0.002) {
+            currentGuiZoomForward = 0.0;
+            if (!shouldZoom) {
+                currentGuiFovMultiplier = 1.0;
+            }
+            return null;
+        }
+
+        Vec3 camPos = camera.getPosition();
+        Vec3 forward = new Vec3(camera.getLookVector()).normalize();
+        Vec3 desiredPos = camPos.add(forward.scale(currentGuiZoomForward));
+
+        HitResult hit = level.clip(new ClipContext(
+                camPos,
+                desiredPos,
+                ClipContext.Block.VISUAL,
+                ClipContext.Fluid.NONE,
+                entity
+        ));
+
+        if (hit.getType() == HitResult.Type.MISS) {
+            return desiredPos;
+        }
+
+        double hitDist = hit.getLocation().distanceTo(camPos);
+        double safeDist = Math.max(0.0, hitDist - 0.14);
+        return camPos.add(forward.scale(safeDist));
+    }
+
+    private static boolean isGuiZoomScreen(Screen screen) {
+        if (screen == null) {
+            return false;
+        }
+        return !(screen instanceof PauseScreen)
+                && !(screen instanceof ChatScreen)
+                && !(screen instanceof OptionsScreen)
+                && !(screen instanceof ThirdCamSettingsScreen);
+    }
+
+    private static double consumeGuiZoomDeltaSeconds() {
+        long now = System.nanoTime();
+        if (lastGuiZoomNanos < 0L) {
+            lastGuiZoomNanos = now;
+            return 1.0 / 60.0;
+        }
+        double dt = (now - lastGuiZoomNanos) * 1.0e-9;
+        lastGuiZoomNanos = now;
+        return Mth.clamp(dt, MIN_DT, MAX_DT);
     }
 
     public static float getCameraYaw() {
@@ -332,6 +414,9 @@ public final class ThirdCamController {
         cameraAnglesInitialized = false;
         lastAppliedAimYaw = Float.NaN;
         lastAppliedAimPitch = Float.NaN;
+        currentGuiZoomForward = 0.0;
+        currentGuiFovMultiplier = 1.0;
+        lastGuiZoomNanos = -1L;
     }
 
     private static boolean isHoldingProjectileItem(Player player) {
@@ -656,6 +741,9 @@ public final class ThirdCamController {
             currentRoll = 0.0f;
             lastDistanceToEye = 4.0;
             currentlyAiming = false;
+            currentGuiZoomForward = 0.0;
+            currentGuiFovMultiplier = 1.0;
+            lastGuiZoomNanos = -1L;
         }
     }
 

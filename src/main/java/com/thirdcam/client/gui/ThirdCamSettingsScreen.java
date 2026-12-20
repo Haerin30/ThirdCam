@@ -254,6 +254,29 @@ public class ThirdCamSettingsScreen extends Screen {
                     }
                 }
         ));
+
+        list.addSectionHeader(Component.translatable("thirdcam.gui.section.gui_zoom"));
+
+        CycleButton<Boolean> guiZoomBtn = CycleButton.onOffBuilder(ThirdCamConfig.GUI_ZOOM_ENABLED.get())
+                .create(0, 0, ROW_WIDTH, 20, Component.translatable("thirdcam.gui.gui_zoom_enabled"),
+                        (btn, value) -> ThirdCamConfig.GUI_ZOOM_ENABLED.set(value));
+        list.addFullRow(guiZoomBtn);
+
+        list.addFullRow(new HorizontalSlider(
+                0, 0, ROW_WIDTH, 20,
+                0.0, 3.0, 0.05,
+                ThirdCamConfig.GUI_ZOOM_FORWARD.get(),
+                val -> Component.translatable("thirdcam.gui.gui_zoom_forward", formatDecimal(val)),
+                ThirdCamConfig.GUI_ZOOM_FORWARD::set
+        ));
+
+        list.addFullRow(new HorizontalSlider(
+                0, 0, ROW_WIDTH, 20,
+                0.55, 1.0, 0.01,
+                ThirdCamConfig.GUI_ZOOM_FOV_MULTIPLIER.get(),
+                val -> Component.translatable("thirdcam.gui.gui_zoom_fov", Math.round(val * 100.0) + "%"),
+                ThirdCamConfig.GUI_ZOOM_FOV_MULTIPLIER::set
+        ));
     }
 
     private void populatePhysicsTab(SettingsList list) {
@@ -466,6 +489,9 @@ public class ThirdCamSettingsScreen extends Screen {
         ThirdCamConfig.VEHICLE_EXTRA_DISTANCE.set(1.55);
         ThirdCamConfig.VEHICLE_EXTRA_HEIGHT.set(0.45);
         ThirdCamConfig.CENTER_CAMERA_IN_VEHICLES.set(true);
+        ThirdCamConfig.GUI_ZOOM_ENABLED.set(true);
+        ThirdCamConfig.GUI_ZOOM_FORWARD.set(1.2);
+        ThirdCamConfig.GUI_ZOOM_FOV_MULTIPLIER.set(0.88);
 
         ThirdCamConfig.TARGETING_MODE.set(TargetingMode.CAMERA_TRACE);
         ThirdCamConfig.AIM_CONVERGENCE.set(true);
