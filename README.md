@@ -15,7 +15,7 @@ A client-side **Minecraft 1.21.1 NeoForge** mod that transforms third-person vie
 - **Two-Stage Anti-Clipping Collision**: Raycasts both eye-to-shoulder and shoulder-to-camera frustum corners to eliminate wall clipping, snapping inward on impact and easing smoothly back out when clear. Hides your local player model if jammed tightly against a wall.
 - **GTA-Style Third-Person Cursor (v1.1.0)**: Draws a crisp center reticle while in third person (where vanilla hides the crosshair) with 4 selectable styles (`GTA_DOT`, `GTA_CROSS`, `DOT_ONLY`, `VANILLA`), red target-lock tinting on mobs in reach, dynamic aim reticle ticks, and Minecraft's attack cooldown indicator.
 - **Crosshair-Aligned Targeting**: Traces blocks and entities directly from the center crosshair while validating player interaction reach and eye line-of-sight (multiplayer-safe).
-- **In-Game Config Screen**: Tune every offset, distance, smoothing speed, and toggle live from **Mods → ThirdCam → Config**.
+- **Custom Settings Screen with Horizontal Sliders (v1.2.0)**: Open **ThirdCam Settings** directly from the **Pause (`ESC`)** or **Options** screen (`ThirdCam...` button), **Mods → ThirdCam → Config**, or in-game with **`F9`** (live unblurred camera preview!). Features tabbed categories (`Camera`, `Feel & Physics`, `Cursor & Aim`), smooth draggable horizontal slider bars for **Camera Distance** (`1.2–16.0` blocks), shoulder offset, height, lag/smoothing, aim zoom, vehicles, and cursor opacity, plus one-click **Reset Defaults**.
 
 ## Default Controls
 
@@ -26,11 +26,12 @@ A client-side **Minecraft 1.21.1 NeoForge** mod that transforms third-person vie
 | `F8` | Cycle Camera Distance (`Close` → `Medium` → `Far`) |
 | `J` | Swap Shoulder (`Right` ↔ `Left`) |
 | `Right Alt` (hold) | Manual Over-the-Shoulder Aim Zoom |
+| `F9` | Open ThirdCam Settings (live real-time preview) |
 
 ## Installation
 
 1. Install **Minecraft 1.21.1** with **NeoForge 21.1.x**.
-2. Drop `thirdcam-1.1.1.jar` into your `.minecraft/mods` folder.
+2. Drop `thirdcam-1.2.0.jar` into your `.minecraft/mods` folder.
 3. Launch the game and press `F5` (or `F6`).
 
 ## Building from Source
@@ -38,7 +39,7 @@ A client-side **Minecraft 1.21.1 NeoForge** mod that transforms third-person vie
 Requires **Java 21**.
 
 ```powershell
-# Build the mod JAR -> build/libs/thirdcam-1.1.1.jar
+# Build the mod JAR -> build/libs/thirdcam-1.2.0.jar
 .\gradlew.bat build
 
 # Launch Minecraft 1.21.1 NeoForge client for testing

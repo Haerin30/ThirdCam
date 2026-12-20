@@ -122,13 +122,13 @@ public final class ThirdCamConfig {
         BUILDER.push("framing");
         CLOSE_DISTANCE = BUILDER
                 .comment("Camera distance in blocks for the Close (over-the-shoulder) preset.")
-                .defineInRange("closeDistance", 2.65, 1.2, 10.0);
+                .defineInRange("closeDistance", 2.65, 1.2, 16.0);
         MEDIUM_DISTANCE = BUILDER
                 .comment("Camera distance in blocks for the Medium (classic GTA V) preset.")
-                .defineInRange("mediumDistance", 3.85, 1.2, 12.0);
+                .defineInRange("mediumDistance", 3.85, 1.2, 16.0);
         FAR_DISTANCE = BUILDER
                 .comment("Camera distance in blocks for the Far (exploration/driving) preset.")
-                .defineInRange("farDistance", 5.4, 1.5, 16.0);
+                .defineInRange("farDistance", 5.4, 1.2, 16.0);
         SHOULDER_OFFSET = BUILDER
                 .comment("Horizontal over-the-shoulder offset in blocks.")
                 .defineInRange("shoulderOffset", 0.72, 0.0, 2.5);

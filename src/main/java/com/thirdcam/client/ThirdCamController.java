@@ -113,6 +113,60 @@ public final class ThirdCamController {
         return currentlyAiming;
     }
 
+    public static void setRuntimeEnabled(boolean enabled) {
+        runtimeEnabled = enabled;
+        if (ThirdCamConfig.SPEC.isLoaded()) {
+            ThirdCamConfig.ENABLED.set(enabled);
+        }
+    }
+
+    public static CameraPreset getCurrentPreset() {
+        if (!initializedFromConfig && ThirdCamConfig.SPEC.isLoaded()) {
+            syncFromConfig();
+        }
+        return currentPreset;
+    }
+
+    public static void setCurrentPreset(CameraPreset preset) {
+        currentPreset = preset;
+        if (ThirdCamConfig.SPEC.isLoaded()) {
+            ThirdCamConfig.DEFAULT_PRESET.set(preset);
+        }
+    }
+
+    public static ShoulderSide getCurrentShoulder() {
+        if (!initializedFromConfig && ThirdCamConfig.SPEC.isLoaded()) {
+            syncFromConfig();
+        }
+        return currentShoulder;
+    }
+
+    public static void setCurrentShoulder(ShoulderSide shoulder) {
+        currentShoulder = shoulder;
+        if (ThirdCamConfig.SPEC.isLoaded()) {
+            ThirdCamConfig.DEFAULT_SHOULDER.set(shoulder);
+        }
+    }
+
+    public static double getActivePresetDistance() {
+        if (!ThirdCamConfig.SPEC.isLoaded()) {
+            return 3.85;
+        }
+        return getPresetDistance(getCurrentPreset());
+    }
+
+    public static void setActivePresetDistance(double distance) {
+        if (!ThirdCamConfig.SPEC.isLoaded()) {
+            return;
+        }
+        double clamped = Mth.clamp(distance, 1.2, 16.0);
+        switch (getCurrentPreset()) {
+            case CLOSE -> ThirdCamConfig.CLOSE_DISTANCE.set(clamped);
+            case MEDIUM -> ThirdCamConfig.MEDIUM_DISTANCE.set(clamped);
+            case FAR -> ThirdCamConfig.FAR_DISTANCE.set(clamped);
+        }
+    }
+
     public static void handleClientTick(Minecraft mc) {
         if (mc.player == null) {
             resetState();
@@ -133,6 +187,12 @@ public final class ThirdCamController {
 
         while (ThirdCamKeyMappings.SWAP_SHOULDER.consumeClick()) {
             swapShoulder(mc);
+        }
+
+        while (ThirdCamKeyMappings.OPEN_SETTINGS.consumeClick()) {
+            if (mc.screen == null) {
+                mc.setScreen(new com.thirdcam.client.gui.ThirdCamSettingsScreen(null));
+            }
         }
     }
 

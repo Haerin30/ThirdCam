@@ -41,6 +41,14 @@ public final class ThirdCamKeyMappings {
             CATEGORY
     );
 
+    public static final KeyMapping OPEN_SETTINGS = new KeyMapping(
+            "key.thirdcam.open_settings",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_F9,
+            CATEGORY
+    );
+
     private ThirdCamKeyMappings() {
     }
 }

@@ -4,8 +4,14 @@ import com.mojang.logging.LogUtils;
 import com.thirdcam.client.ThirdCamController;
 import com.thirdcam.client.ThirdCamCursorOverlay;
 import com.thirdcam.client.ThirdCamKeyMappings;
+import com.thirdcam.client.gui.ThirdCamSettingsScreen;
 import com.thirdcam.config.ThirdCamConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -18,8 +24,8 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
@@ -34,7 +40,10 @@ public class ThirdCamMod {
     public ThirdCamMod(IEventBus modEventBus, ModContainer modContainer) {
         LOGGER.info("Initializing ThirdCam client mod");
         modContainer.registerConfig(ModConfig.Type.CLIENT, ThirdCamConfig.SPEC);
-        modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        modContainer.registerExtensionPoint(
+                IConfigScreenFactory.class,
+                (container, parent) -> new ThirdCamSettingsScreen(parent)
+        );
 
         // Mod lifecycle events
         modEventBus.addListener(this::onRegisterKeyMappings);
@@ -47,6 +56,7 @@ public class ThirdCamMod {
         NeoForge.EVENT_BUS.addListener(this::onComputeCameraAngles);
         NeoForge.EVENT_BUS.addListener(this::onComputeFov);
         NeoForge.EVENT_BUS.addListener(this::onRenderPlayerPre);
+        NeoForge.EVENT_BUS.addListener(this::onScreenInit);
         NeoForge.EVENT_BUS.addListener(this::onLoggingOut);
     }
 
@@ -55,6 +65,7 @@ public class ThirdCamMod {
         event.register(ThirdCamKeyMappings.CYCLE_PRESET);
         event.register(ThirdCamKeyMappings.SWAP_SHOULDER);
         event.register(ThirdCamKeyMappings.AIM_ZOOM);
+        event.register(ThirdCamKeyMappings.OPEN_SETTINGS);
     }
 
     private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
@@ -110,6 +121,21 @@ public class ThirdCamMod {
         Minecraft mc = Minecraft.getInstance();
         if (event.getEntity() == mc.player && ThirdCamController.shouldHideLocalPlayer()) {
             event.setCanceled(true);
+        }
+    }
+
+    private void onScreenInit(ScreenEvent.Init.Post event) {
+        Screen screen = event.getScreen();
+        if (screen instanceof PauseScreen || screen instanceof OptionsScreen) {
+            int buttonWidth = 110;
+            int buttonHeight = 20;
+            int x = screen.width - buttonWidth - 8;
+            int y = screen.height - buttonHeight - 8;
+            Button settingsButton = Button.builder(
+                    Component.translatable("thirdcam.gui.button"),
+                    btn -> Minecraft.getInstance().setScreen(new ThirdCamSettingsScreen(screen))
+            ).bounds(x, y, buttonWidth, buttonHeight).build();
+            event.addListener(settingsButton);
         }
     }
 
