@@ -31,6 +31,7 @@
 
   "thirdcam.gui.section.camera_main": "Camera Framing",
   "thirdcam.gui.section.presets": "Distance Presets",
+  "thirdcam.gui.section.gui_zoom": "Inventory / Spatial GUI Zoom",
   "thirdcam.gui.section.smoothing": "Trailing & Smoothing",
   "thirdcam.gui.section.dynamic": "Aim, Sprint & Vehicles",
   "thirdcam.gui.section.cursor": "Third-Person Cursor",
@@ -46,6 +47,9 @@
   "thirdcam.gui.close_distance": "Close Preset: %s blocks",
   "thirdcam.gui.medium_distance": "Medium Preset: %s blocks",
   "thirdcam.gui.far_distance": "Far Preset: %s blocks",
+  "thirdcam.gui.gui_zoom_enabled": "Zoom Closer on Open Menus (Spatial GUI)",
+  "thirdcam.gui.gui_zoom_forward": "GUI Zoom Closer: +%s blocks",
+  "thirdcam.gui.gui_zoom_fov": "GUI Zoom FOV: %s",
 
   "thirdcam.gui.position_smoothing": "Horizontal Follow Speed: %s",
   "thirdcam.gui.vertical_smoothing": "Vertical Follow Speed: %s",
@@ -111,6 +115,9 @@
   "thirdcam.configuration.vehicleExtraDistance": "Vehicle Extra Distance",
   "thirdcam.configuration.vehicleExtraHeight": "Vehicle Extra Height",
   "thirdcam.configuration.centerCameraInVehicles": "Center Camera in Vehicles",
+  "thirdcam.configuration.guiZoomEnabled": "Enable GUI / Spatial GUI Zoom",
+  "thirdcam.configuration.guiZoomForward": "GUI Zoom Closer Distance",
+  "thirdcam.configuration.guiZoomFovMultiplier": "GUI Zoom FOV Multiplier",
 
   "thirdcam.configuration.targeting": "Targeting & Visibility",
   "thirdcam.configuration.targeting.tooltip": "Crosshair alignment and close-wall player hiding",
