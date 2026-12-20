@@ -49,6 +49,13 @@ public final class ThirdCamConfig {
         VANILLA
     }
 
+    public enum CursorStyle {
+        GTA_DOT,
+        GTA_CROSS,
+        DOT_ONLY,
+        VANILLA
+    }
+
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     // --- General ---
@@ -85,6 +92,14 @@ public final class ThirdCamConfig {
     // --- Targeting & Visibility ---
     public static final ModConfigSpec.EnumValue<TargetingMode> TARGETING_MODE;
     public static final ModConfigSpec.BooleanValue HIDE_PLAYER_WHEN_CLOSE;
+
+    // --- Cursor / Reticle ---
+    public static final ModConfigSpec.BooleanValue CURSOR_ENABLED;
+    public static final ModConfigSpec.EnumValue<CursorStyle> CURSOR_STYLE;
+    public static final ModConfigSpec.BooleanValue CURSOR_TARGET_HIGHLIGHT;
+    public static final ModConfigSpec.BooleanValue CURSOR_SHOW_AIM_TICKS;
+    public static final ModConfigSpec.BooleanValue CURSOR_SHOW_ATTACK_INDICATOR;
+    public static final ModConfigSpec.DoubleValue CURSOR_OPACITY;
 
     public static final ModConfigSpec SPEC;
 
@@ -177,6 +192,27 @@ public final class ThirdCamConfig {
         HIDE_PLAYER_WHEN_CLOSE = BUILDER
                 .comment("Hide the local player model when a wall pushes the camera very close to your head.")
                 .define("hidePlayerWhenClose", true);
+        BUILDER.pop();
+
+        BUILDER.push("cursor");
+        CURSOR_ENABLED = BUILDER
+                .comment("Render a center screen cursor/reticle while ThirdCam is active (vanilla hides the crosshair in third person).")
+                .define("cursorEnabled", true);
+        CURSOR_STYLE = BUILDER
+                .comment("Cursor style: GTA_DOT (GTA V dot + aim ticks), GTA_CROSS (tactical open cross), DOT_ONLY (minimal dot), or VANILLA (Minecraft crosshair sprite).")
+                .defineEnum("cursorStyle", CursorStyle.GTA_DOT);
+        CURSOR_TARGET_HIGHLIGHT = BUILDER
+                .comment("Tint the GTA cursor red when hovering a living entity within attack reach.")
+                .define("cursorTargetHighlight", true);
+        CURSOR_SHOW_AIM_TICKS = BUILDER
+                .comment("Show subtle outer reticle ticks around the GTA dot when aiming.")
+                .define("cursorShowAimTicks", true);
+        CURSOR_SHOW_ATTACK_INDICATOR = BUILDER
+                .comment("Show Minecraft's attack cooldown indicator beneath the cursor when Attack Indicator is set to Crosshair.")
+                .define("cursorShowAttackIndicator", true);
+        CURSOR_OPACITY = BUILDER
+                .comment("Cursor opacity (0.1 = very transparent, 1.0 = solid).")
+                .defineInRange("cursorOpacity", 0.95, 0.1, 1.0);
         BUILDER.pop();
 
         SPEC = BUILDER.build();

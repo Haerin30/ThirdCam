@@ -1,9 +1,11 @@
 package com.thirdcam;
 
 import com.thirdcam.client.ThirdCamController;
+import com.thirdcam.client.ThirdCamCursorOverlay;
 import com.thirdcam.client.ThirdCamKeyMappings;
 import com.thirdcam.config.ThirdCamConfig;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -12,11 +14,13 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = ThirdCamMod.MOD_ID, dist = Dist.CLIENT)
@@ -30,6 +34,7 @@ public class ThirdCamMod {
 
         // Mod lifecycle events
         modEventBus.addListener(this::onRegisterKeyMappings);
+        modEventBus.addListener(this::onRegisterGuiLayers);
         modEventBus.addListener(this::onConfigLoad);
         modEventBus.addListener(this::onConfigReload);
 
@@ -46,6 +51,14 @@ public class ThirdCamMod {
         event.register(ThirdCamKeyMappings.CYCLE_PRESET);
         event.register(ThirdCamKeyMappings.SWAP_SHOULDER);
         event.register(ThirdCamKeyMappings.AIM_ZOOM);
+    }
+
+    private void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(
+                VanillaGuiLayers.CROSSHAIR,
+                ResourceLocation.fromNamespaceAndPath(MOD_ID, "cursor"),
+                ThirdCamCursorOverlay::render
+        );
     }
 
     private void onConfigLoad(ModConfigEvent.Loading event) {

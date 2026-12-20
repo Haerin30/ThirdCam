@@ -45,10 +45,11 @@ public final class ThirdCamController {
     private static double currentFovMultiplier = 1.0;
     private static float currentRoll = 0.0f;
 
-    // Telemetry for player hiding & raycasting
+    // Telemetry for player hiding, cursor, & raycasting
     private static double lastDistanceToEye = 4.0;
     private static long lastFrameNanos = -1L;
     private static boolean wasActiveLastFrame = false;
+    private static boolean currentlyAiming = false;
 
     private ThirdCamController() {
     }
@@ -70,6 +71,7 @@ public final class ThirdCamController {
         currentFovMultiplier = 1.0;
         currentRoll = 0.0f;
         lastDistanceToEye = 4.0;
+        currentlyAiming = false;
     }
 
     public static boolean isRuntimeEnabled() {
@@ -105,6 +107,10 @@ public final class ThirdCamController {
 
     public static double getCurrentFovMultiplier() {
         return currentFovMultiplier;
+    }
+
+    public static boolean isCurrentlyAiming() {
+        return currentlyAiming;
     }
 
     public static void handleClientTick(Minecraft mc) {
@@ -196,6 +202,7 @@ public final class ThirdCamController {
         double dt = consumeFrameDeltaSeconds();
 
         boolean isAiming = isEntityAiming(entity);
+        currentlyAiming = isAiming;
         boolean isRiding = entity.isPassenger();
         boolean isElytraFlying = entity instanceof LivingEntity living && living.isFallFlying();
         boolean isSprinting = entity.isSprinting() && !isAiming && !isRiding;
@@ -339,6 +346,7 @@ public final class ThirdCamController {
             currentFovMultiplier = 1.0;
             currentRoll = 0.0f;
             lastDistanceToEye = 4.0;
+            currentlyAiming = false;
         }
     }
 

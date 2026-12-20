@@ -57,5 +57,14 @@
   "thirdcam.configuration.targeting": "Targeting & Visibility",
   "thirdcam.configuration.targeting.tooltip": "Crosshair alignment and close-wall player hiding",
   "thirdcam.configuration.targetingMode": "Crosshair Targeting Mode",
-  "thirdcam.configuration.hidePlayerWhenClose": "Hide Player Near Walls"
+  "thirdcam.configuration.hidePlayerWhenClose": "Hide Player Near Walls",
+
+  "thirdcam.configuration.cursor": "Cursor / Reticle",
+  "thirdcam.configuration.cursor.tooltip": "Third-person GTA-style screen cursor appearance and behavior",
+  "thirdcam.configuration.cursorEnabled": "Show Third-Person Cursor",
+  "thirdcam.configuration.cursorStyle": "Cursor Style",
+  "thirdcam.configuration.cursorTargetHighlight": "Highlight Cursor on Target",
+  "thirdcam.configuration.cursorShowAimTicks": "Show Aim Reticle Ticks",
+  "thirdcam.configuration.cursorShowAttackIndicator": "Show Attack Cooldown Indicator",
+  "thirdcam.configuration.cursorOpacity": "Cursor Opacity"
 }

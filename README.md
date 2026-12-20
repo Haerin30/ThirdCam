@@ -13,6 +13,7 @@ A client-side **Minecraft 1.21.1 NeoForge** mod that transforms third-person vie
   - **Vehicle & Elytra Chase Cam**: Pulls back, elevates slightly, and centers framing when riding mounts, boats, minecarts, or gliding with an Elytra.
   - **Subtle Strafe Banking**: Optional cinematic roll when strafing or cornering.
 - **Two-Stage Anti-Clipping Collision**: Raycasts both eye-to-shoulder and shoulder-to-camera frustum corners to eliminate wall clipping, snapping inward on impact and easing smoothly back out when clear. Hides your local player model if jammed tightly against a wall.
+- **GTA-Style Third-Person Cursor (v1.1.0)**: Draws a crisp center reticle while in third person (where vanilla hides the crosshair) with 4 selectable styles (`GTA_DOT`, `GTA_CROSS`, `DOT_ONLY`, `VANILLA`), red target-lock tinting on mobs in reach, dynamic aim reticle ticks, and Minecraft's attack cooldown indicator.
 - **Crosshair-Aligned Targeting**: Traces blocks and entities directly from the center crosshair while validating player interaction reach and eye line-of-sight (multiplayer-safe).
 - **In-Game Config Screen**: Tune every offset, distance, smoothing speed, and toggle live from **Mods → ThirdCam → Config**.
 
@@ -29,7 +30,7 @@ A client-side **Minecraft 1.21.1 NeoForge** mod that transforms third-person vie
 ## Installation
 
 1. Install **Minecraft 1.21.1** with **NeoForge 21.1.x**.
-2. Drop `thirdcam-1.0.0.jar` into your `.minecraft/mods` folder.
+2. Drop `thirdcam-1.1.0.jar` into your `.minecraft/mods` folder.
 3. Launch the game and press `F5` (or `G`).
 
 ## Building from Source
@@ -37,7 +38,7 @@ A client-side **Minecraft 1.21.1 NeoForge** mod that transforms third-person vie
 Requires **Java 21**.
 
 ```powershell
-# Build the mod JAR -> build/libs/thirdcam-1.0.0.jar
+# Build the mod JAR -> build/libs/thirdcam-1.1.0.jar
 .\gradlew.bat build
 
 # Launch Minecraft 1.21.1 NeoForge client for testing
