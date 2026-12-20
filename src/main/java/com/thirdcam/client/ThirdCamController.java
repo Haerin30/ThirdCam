@@ -6,16 +6,31 @@ import com.thirdcam.config.ThirdCamConfig.ShoulderSide;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.EggItem;
+import net.minecraft.world.item.EnderpearlItem;
+import net.minecraft.world.item.ExperienceBottleItem;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SnowballItem;
+import net.minecraft.world.item.ThrowablePotionItem;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.WindChargeItem;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,6 +66,13 @@ public final class ThirdCamController {
     private static boolean wasActiveLastFrame = false;
     private static boolean currentlyAiming = false;
 
+    // Decoupled camera angles for true 3D crosshair aim convergence
+    private static boolean cameraAnglesInitialized = false;
+    private static float cameraYaw = 0.0f;
+    private static float cameraPitch = 0.0f;
+    private static float lastAppliedAimYaw = Float.NaN;
+    private static float lastAppliedAimPitch = Float.NaN;
+
     private ThirdCamController() {
     }
 
@@ -65,6 +87,7 @@ public final class ThirdCamController {
     }
 
     public static void resetState() {
+        restorePlayerAnglesIfNeeded();
         smoothedAnchor = null;
         lastFrameNanos = -1L;
         wasActiveLastFrame = false;
@@ -72,6 +95,9 @@ public final class ThirdCamController {
         currentRoll = 0.0f;
         lastDistanceToEye = 4.0;
         currentlyAiming = false;
+        cameraAnglesInitialized = false;
+        lastAppliedAimYaw = Float.NaN;
+        lastAppliedAimPitch = Float.NaN;
     }
 
     public static boolean isRuntimeEnabled() {
@@ -111,6 +137,228 @@ public final class ThirdCamController {
 
     public static boolean isCurrentlyAiming() {
         return currentlyAiming;
+    }
+
+    public static boolean isAimConvergenceActive(Minecraft mc) {
+        return isThirdCamActive(mc)
+                && ThirdCamConfig.AIM_CONVERGENCE.get()
+                && mc.getCameraEntity() == mc.player
+                && mc.player != null
+                && !mc.player.isSleeping();
+    }
+
+    public static float getCameraYaw() {
+        return cameraYaw;
+    }
+
+    public static float getCameraPitch() {
+        return cameraPitch;
+    }
+
+    public static void ensureCameraAnglesInitialized(float fallbackYaw, float fallbackPitch) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!cameraAnglesInitialized) {
+            cameraYaw = fallbackYaw;
+            cameraPitch = Mth.clamp(fallbackPitch, -90.0F, 90.0F);
+            cameraAnglesInitialized = true;
+            lastAppliedAimYaw = Float.NaN;
+            lastAppliedAimPitch = Float.NaN;
+            return;
+        }
+        syncExternalRotationIfChanged(mc.player);
+    }
+
+    public static void turnCamera(LocalPlayer player, double yRotDelta, double xRotDelta) {
+        if (!cameraAnglesInitialized) {
+            cameraYaw = player.getYRot();
+            cameraPitch = Mth.clamp(player.getXRot(), -90.0F, 90.0F);
+            cameraAnglesInitialized = true;
+            lastAppliedAimYaw = Float.NaN;
+            lastAppliedAimPitch = Float.NaN;
+        } else {
+            syncExternalRotationIfChanged(player);
+        }
+
+        float dPitch = (float) xRotDelta * 0.15F;
+        float dYaw = (float) yRotDelta * 0.15F;
+        cameraPitch = Mth.clamp(cameraPitch + dPitch, -90.0F, 90.0F);
+        cameraYaw = cameraYaw + dYaw;
+
+        if (player.getVehicle() != null) {
+            player.getVehicle().onPassengerTurned(player);
+        }
+    }
+
+    public static void handleClientTickPre(Minecraft mc) {
+        if (mc.player == null || mc.level == null) {
+            return;
+        }
+        if (isAimConvergenceActive(mc)) {
+            updatePlayerAimFromCamera(mc, mc.gameRenderer.getMainCamera(), 1.0F);
+        } else if (cameraAnglesInitialized) {
+            restorePlayerAnglesIfNeeded();
+        }
+    }
+
+    /**
+     * Traces the exact 3D world point under the center screen cursor and aims the player's
+     * yaw and pitch directly at that point so bows, crossbows, tridents, and thrown projectiles
+     * converge accurately on the center reticle instead of flying parallel to it.
+     */
+    public static void updatePlayerAimFromCamera(Minecraft mc, Camera camera, float partialTick) {
+        if (!isAimConvergenceActive(mc) || mc.player == null || mc.level == null || !camera.isInitialized()) {
+            return;
+        }
+
+        LocalPlayer player = mc.player;
+        if (!cameraAnglesInitialized) {
+            cameraYaw = camera.getYRot();
+            cameraPitch = Mth.clamp(camera.getXRot(), -90.0F, 90.0F);
+            cameraAnglesInitialized = true;
+            lastAppliedAimYaw = Float.NaN;
+            lastAppliedAimPitch = Float.NaN;
+        } else {
+            syncExternalRotationIfChanged(player);
+        }
+
+        // During Elytra flight, keep player pitch/yaw aligned straight with the camera for clean steering
+        if (player.isFallFlying()) {
+            applyAimRotation(player, cameraYaw, cameraPitch);
+            return;
+        }
+
+        Vec3 camPos = camera.getPosition();
+        Vec3 camLook = new Vec3(camera.getLookVector()).normalize();
+        Vec3 eyePos = player.getEyePosition(partialTick);
+
+        // Arrows and thrown projectiles spawn 0.1 blocks below eyeY in vanilla Minecraft
+        Vec3 aimOrigin = isHoldingProjectileItem(player)
+                ? new Vec3(eyePos.x, eyePos.y - 0.1, eyePos.z)
+                : eyePos;
+
+        double distToPlayerPlane = eyePos.subtract(camPos).dot(camLook);
+        double startOffset = Math.max(0.0, distToPlayerPlane + 0.15);
+        double maxTraceDist = Math.max(0.0, distToPlayerPlane) + 128.0;
+
+        Vec3 traceStart = camPos.add(camLook.scale(startOffset));
+        Vec3 traceEnd = camPos.add(camLook.scale(maxTraceDist));
+
+        BlockHitResult blockHit = mc.level.clip(new ClipContext(
+                traceStart,
+                traceEnd,
+                ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE,
+                player
+        ));
+
+        Vec3 entityTraceEnd = blockHit.getType() == HitResult.Type.BLOCK
+                ? blockHit.getLocation()
+                : traceEnd;
+
+        AABB searchBox = new AABB(traceStart, entityTraceEnd).inflate(1.0);
+        double entityDistSqr = traceStart.distanceToSqr(entityTraceEnd);
+
+        EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(
+                player,
+                traceStart,
+                entityTraceEnd,
+                searchBox,
+                entity -> !entity.isSpectator()
+                        && entity.isPickable()
+                        && entity != player
+                        && (entity.getRootVehicle() != player.getRootVehicle() || entity.canRiderInteract()),
+                entityDistSqr
+        );
+
+        Vec3 targetPoint;
+        if (entityHit != null) {
+            targetPoint = entityHit.getLocation();
+        } else if (blockHit.getType() == HitResult.Type.BLOCK) {
+            targetPoint = blockHit.getLocation();
+        } else {
+            targetPoint = traceEnd;
+        }
+
+        Vec3 toTarget = targetPoint.subtract(aimOrigin);
+        if (toTarget.lengthSqr() < 0.04 || toTarget.dot(camLook) < 0.25) {
+            targetPoint = camPos.add(camLook.scale(Math.max(distToPlayerPlane + 4.0, 4.0)));
+            toTarget = targetPoint.subtract(aimOrigin);
+        }
+
+        double horiz = Math.sqrt(toTarget.x * toTarget.x + toTarget.z * toTarget.z);
+        float rawYaw = (float) (Mth.atan2(-toTarget.x, toTarget.z) * Mth.RAD_TO_DEG);
+        float aimYaw = cameraYaw + Mth.wrapDegrees(rawYaw - cameraYaw);
+        float aimPitch = Mth.clamp((float) (Mth.atan2(-toTarget.y, horiz) * Mth.RAD_TO_DEG), -90.0F, 90.0F);
+
+        applyAimRotation(player, aimYaw, aimPitch);
+    }
+
+    private static void applyAimRotation(LocalPlayer player, float aimYaw, float aimPitch) {
+        if (Math.abs(aimYaw - player.yRotO) > 180.0F) {
+            player.yRotO = aimYaw;
+        }
+        player.setYRot(aimYaw);
+        player.setXRot(aimPitch);
+        player.yHeadRot = aimYaw;
+        lastAppliedAimYaw = aimYaw;
+        lastAppliedAimPitch = aimPitch;
+    }
+
+    private static void syncExternalRotationIfChanged(LocalPlayer player) {
+        if (player == null || Float.isNaN(lastAppliedAimYaw) || Float.isNaN(lastAppliedAimPitch)) {
+            return;
+        }
+        if (Math.abs(Mth.wrapDegrees(player.getYRot() - lastAppliedAimYaw)) > 2.5F
+                || Math.abs(player.getXRot() - lastAppliedAimPitch) > 2.5F) {
+            cameraYaw = player.getYRot();
+            cameraPitch = Mth.clamp(player.getXRot(), -90.0F, 90.0F);
+            lastAppliedAimYaw = Float.NaN;
+            lastAppliedAimPitch = Float.NaN;
+        }
+    }
+
+    private static void restorePlayerAnglesIfNeeded() {
+        if (!cameraAnglesInitialized) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.player != null) {
+            mc.player.setYRot(cameraYaw);
+            mc.player.yRotO = cameraYaw;
+            mc.player.setXRot(cameraPitch);
+            mc.player.xRotO = cameraPitch;
+            mc.player.yHeadRot = cameraYaw;
+        }
+        cameraAnglesInitialized = false;
+        lastAppliedAimYaw = Float.NaN;
+        lastAppliedAimPitch = Float.NaN;
+    }
+
+    private static boolean isHoldingProjectileItem(Player player) {
+        if (player.isUsingItem()) {
+            UseAnim anim = player.getUseItem().getUseAnimation();
+            if (anim == UseAnim.BOW || anim == UseAnim.CROSSBOW || anim == UseAnim.SPEAR) {
+                return true;
+            }
+        }
+        return isProjectileStack(player.getMainHandItem()) || isProjectileStack(player.getOffhandItem());
+    }
+
+    private static boolean isProjectileStack(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Item item = stack.getItem();
+        return item instanceof BowItem
+                || item instanceof CrossbowItem
+                || item instanceof TridentItem
+                || item instanceof SnowballItem
+                || item instanceof EggItem
+                || item instanceof EnderpearlItem
+                || item instanceof ThrowablePotionItem
+                || item instanceof WindChargeItem
+                || item instanceof FishingRodItem
+                || item instanceof ExperienceBottleItem;
     }
 
     public static void setRuntimeEnabled(boolean enabled) {
@@ -401,6 +649,7 @@ public final class ThirdCamController {
     }
 
     public static void markInactive() {
+        restorePlayerAnglesIfNeeded();
         if (wasActiveLastFrame) {
             wasActiveLastFrame = false;
             currentFovMultiplier = 1.0;

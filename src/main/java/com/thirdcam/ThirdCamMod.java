@@ -52,6 +52,7 @@ public class ThirdCamMod {
         modEventBus.addListener(this::onConfigReload);
 
         // Gameplay / rendering events
+        NeoForge.EVENT_BUS.addListener(this::onClientTickPre);
         NeoForge.EVENT_BUS.addListener(this::onClientTick);
         NeoForge.EVENT_BUS.addListener(this::onComputeCameraAngles);
         NeoForge.EVENT_BUS.addListener(this::onComputeFov);
@@ -93,6 +94,10 @@ public class ThirdCamMod {
         }
     }
 
+    private void onClientTickPre(ClientTickEvent.Pre event) {
+        ThirdCamController.handleClientTickPre(Minecraft.getInstance());
+    }
+
     private void onClientTick(ClientTickEvent.Post event) {
         ThirdCamController.handleClientTick(Minecraft.getInstance());
     }
@@ -100,6 +105,11 @@ public class ThirdCamMod {
     private void onComputeCameraAngles(ViewportEvent.ComputeCameraAngles event) {
         Minecraft mc = Minecraft.getInstance();
         if (ThirdCamController.isThirdCamActive(mc)) {
+            if (ThirdCamController.isAimConvergenceActive(mc)) {
+                ThirdCamController.ensureCameraAnglesInitialized(event.getYaw(), event.getPitch());
+                event.setYaw(ThirdCamController.getCameraYaw());
+                event.setPitch(ThirdCamController.getCameraPitch());
+            }
             float roll = ThirdCamController.getCurrentRoll();
             if (Math.abs(roll) > 0.001f) {
                 event.setRoll(event.getRoll() + roll);

@@ -50,8 +50,8 @@ public final class ThirdCamCursorOverlay {
             return;
         }
 
-        int centerX = guiGraphics.guiWidth() / 2;
-        int centerY = guiGraphics.guiHeight() / 2;
+        int centerX = (guiGraphics.guiWidth() - 1) / 2;
+        int centerY = (guiGraphics.guiHeight() - 1) / 2;
 
         boolean hasLivingTarget = mc.crosshairPickEntity instanceof LivingEntity living && living.isAlive();
         boolean highlightTarget = hasLivingTarget && ThirdCamConfig.CURSOR_TARGET_HIGHLIGHT.get();
@@ -174,7 +174,13 @@ public final class ThirdCamCursorOverlay {
                 GlStateManager.DestFactor.ZERO
         );
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, opacity);
-        guiGraphics.blitSprite(CROSSHAIR_SPRITE, cx - 7, cy - 7, 15, 15);
+        guiGraphics.blitSprite(
+                CROSSHAIR_SPRITE,
+                (guiGraphics.guiWidth() - 15) / 2,
+                (guiGraphics.guiHeight() - 15) / 2,
+                15,
+                15
+        );
         guiGraphics.flush();
         RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);

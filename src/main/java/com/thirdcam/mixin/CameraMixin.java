@@ -44,6 +44,7 @@ public abstract class CameraMixin {
             Camera self = (Camera) (Object) this;
             Vec3 thirdCamPos = ThirdCamController.computeCameraPosition(self, level, entity, baseEyePos, partialTick);
             this.setPosition(thirdCamPos);
+            ThirdCamController.updatePlayerAimFromCamera(mc, self, partialTick);
         } else {
             ThirdCamController.markInactive();
         }

@@ -70,6 +70,7 @@
   "thirdcam.gui.targeting_mode": "Crosshair Targeting",
   "thirdcam.gui.targeting.camera": "Crosshair Trace",
   "thirdcam.gui.targeting.vanilla": "Vanilla",
+  "thirdcam.gui.aim_convergence": "Bow & Projectile Aim Convergence",
   "thirdcam.gui.hide_close": "Hide Near Walls",
   "thirdcam.gui.hints": "Action Bar Hints",
 
@@ -114,6 +115,7 @@
   "thirdcam.configuration.targeting": "Targeting & Visibility",
   "thirdcam.configuration.targeting.tooltip": "Crosshair alignment and close-wall player hiding",
   "thirdcam.configuration.targetingMode": "Crosshair Targeting Mode",
+  "thirdcam.configuration.aimConvergence": "Bow & Projectile Aim Convergence",
   "thirdcam.configuration.hidePlayerWhenClose": "Hide Player Near Walls",
 
   "thirdcam.configuration.cursor": "Cursor / Reticle",

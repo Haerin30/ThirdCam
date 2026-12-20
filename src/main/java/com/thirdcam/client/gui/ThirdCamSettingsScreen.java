@@ -407,6 +407,16 @@ public class ThirdCamSettingsScreen extends Screen {
                         (btn, value) -> ThirdCamConfig.TARGETING_MODE.set(value));
         list.addFullRow(targetingBtn);
 
+        CycleButton<Boolean> aimConvBtn = CycleButton.onOffBuilder(ThirdCamConfig.AIM_CONVERGENCE.get())
+                .create(0, 0, ROW_WIDTH, 20, Component.translatable("thirdcam.gui.aim_convergence"),
+                        (btn, value) -> {
+                            ThirdCamConfig.AIM_CONVERGENCE.set(value);
+                            if (!value) {
+                                ThirdCamController.resetState();
+                            }
+                        });
+        list.addFullRow(aimConvBtn);
+
         CycleButton<Boolean> hideCloseBtn = CycleButton.onOffBuilder(ThirdCamConfig.HIDE_PLAYER_WHEN_CLOSE.get())
                 .create(0, 0, 150, 20, Component.translatable("thirdcam.gui.hide_close"),
                         (btn, value) -> ThirdCamConfig.HIDE_PLAYER_WHEN_CLOSE.set(value));
@@ -458,6 +468,7 @@ public class ThirdCamSettingsScreen extends Screen {
         ThirdCamConfig.CENTER_CAMERA_IN_VEHICLES.set(true);
 
         ThirdCamConfig.TARGETING_MODE.set(TargetingMode.CAMERA_TRACE);
+        ThirdCamConfig.AIM_CONVERGENCE.set(true);
         ThirdCamConfig.HIDE_PLAYER_WHEN_CLOSE.set(true);
 
         ThirdCamConfig.CURSOR_ENABLED.set(true);

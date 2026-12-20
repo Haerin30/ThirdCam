@@ -91,6 +91,7 @@ public final class ThirdCamConfig {
 
     // --- Targeting & Visibility ---
     public static final ModConfigSpec.EnumValue<TargetingMode> TARGETING_MODE;
+    public static final ModConfigSpec.BooleanValue AIM_CONVERGENCE;
     public static final ModConfigSpec.BooleanValue HIDE_PLAYER_WHEN_CLOSE;
 
     // --- Cursor / Reticle ---
@@ -189,6 +190,9 @@ public final class ThirdCamConfig {
         TARGETING_MODE = BUILDER
                 .comment("CAMERA_TRACE aligns block/entity targeting directly to the center crosshair (with player reach & line-of-sight checks). VANILLA keeps default Minecraft eye-ray targeting.")
                 .defineEnum("targetingMode", TargetingMode.CAMERA_TRACE);
+        AIM_CONVERGENCE = BUILDER
+                .comment("Decouple camera rotation from player aim so bows, crossbows, tridents, and thrown projectiles converge accurately onto the exact 3D point under the center cursor.")
+                .define("aimConvergence", true);
         HIDE_PLAYER_WHEN_CLOSE = BUILDER
                 .comment("Hide the local player model when a wall pushes the camera very close to your head.")
                 .define("hidePlayerWhenClose", true);
